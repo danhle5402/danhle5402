@@ -1,1 +1,70 @@
 dlr_5e0f5a49c6c24f8ab49f552c911fd423
+
+1. INFRA-01 (Fluent Bit management API): Đề xuất hạ severity từ Medium xuống Low
+Theo severity triage policy của TS, em nghĩ finding này phù hợp với mức Low hơn vì một số lý do:
+
+Finding chỉ có thể khai thác từ mạng nội bộ (user network/VPN), không expose ra Internet.
+Impact đã được chứng minh hiện tại chỉ dừng ở việc disclose thông tin cấu hình (version, build flags, log pipeline). Chưa có bằng chứng về việc lộ dữ liệu khách hàng hoặc chiếm được quyền điều khiển.
+Các chức năng ghi (hot-reload, chunk-trace) chưa được test, nên hiện chưa có cơ sở để đánh giá impact trực tiếp đến integrity hoặc availability.
+Ngoài ra, INFRA-01 và INFRA-02 hiện có cùng CVSS vector (5.3, VC:L) nhưng lại được đánh severity khác nhau (Medium và Low), trong khi report chưa thể hiện rõ lý do phân biệt.
+Vì vậy, nhờ team cân nhắc hạ INFRA-01 xuống Low nhé.
+
+2. AUTH-01: Đề xuất hạ severity từ Medium xuống Low
+Với finding này, em cũng đề xuất xem xét lại severity vì:
+
+Theo policy của TS, các issue liên quan đến rate limit/brute-force thường được xếp mức Low, trừ trường hợp có thể khai thác dễ dàng để gây gián đoạn dịch vụ quan trọng.
+Phần evidence đang được đánh dấu “proven” theo em chưa đủ cơ sở:
+Trong POC, em thấy mới thử 5 lần và sử dụng user không tồn tại. Trong khi đó, lockout thường được áp dụng theo từng tài khoản, nên test với user không tồn tại chưa thể xác nhận được cơ chế lockout.
+Chưa có lần đăng nhập thành công nên cũng chưa đủ cơ sở để kết luận hệ thống thiếu MFA.
+
+Hai nội dung liên quan đến password reset (password policy và việc gửi reset email) hiện vẫn đang ở mức SUSPECTED.
+Nhờ team cân nhắc điều chỉnh severity xuống Low, hoặc bổ sung thêm evidence nếu team vẫn đánh giá finding này ở mức Medium nhé.
+
+3. AUTH-01: Tiêu đề hiện chưa phản ánh đúng nội dung đã được chứng minh
+Tiêu đề hiện tại là Password reset and admin login without throttling; weak reset password policy, tuy nhiên có một số điểm chưa khớp với evidence:
+
+Ở Step 3, reset trigger trả về HTTP 429, cho thấy endpoint reset có throttle. Report cũng đã ghi nhận rõ: “the earlier ‘no rate limit’ observation is withdrawn”.
+Nội dung “Weak reset password policy” hiện mới ở mức SUSPECTED (Step 4), chưa được xác nhận.
+Vì vậy, nhờ team điều chỉnh lại title cho sát với những gì đã thực sự verify được nhé.
+
+4. Section 7 đang được reference trong report nhưng chưa thấy nội dung tương ứng
+Em thấy report có nhắc đến Section 7 ở một số chỗ như Executive Summary, AUTH-01, INFRA-01 và PORTAL-01, nhưng hiện tại chưa thấy section này trong report.
+
+5. Bảng “Security issues by affected domain”
+AUTH-01 hiện ảnh hưởng đến cả hai domain:
+
+sophia-mbb-admin-ui-production-internal
+sophia-mbb-production-internal (reset endpoint)
+Tuy nhiên, trong bảng thống kê hiện tại, finding này chỉ được count ở dòng admin-ui.
+
+Nhờ team bổ sung một chú thích hoặc thêm afffected domain của sophia-mbb-production-internal vào thêm cho consistent nhé.
+
+6. PORTAL-01: Phần Recommendation
+Trong phần Recommendation có câu The BFF and the port-80 redirect reflect Host the same way, tuy nhiên hiện tại em chưa thấy PoC tương ứng cho nhận định này. PoC trong report mới chỉ thể hiện đối với Operation Portal.
+Nhờ team confirm lại giúp em:
+
+Nếu team đã test và xác nhận được behavior này ở BFF và port-80 redirect, nhờ bổ sung PoC tương ứng và cập nhật các domain bị ảnh hưởng vào phần Affected domain.
+Nếu chưa có evidence, nhờ team bỏ nhận định này khỏi Recommendation.
+
+
+7. Một số điểm cần chỉnh sửa thêm
+
+Phần Severity Level đang ghi CVSS là thang đánh giá của NIST. Thực tế CVSS được phát triển và duy trì bởi FIRST, nhờ team điều chỉnh lại thông tin này.
+Table of Contents hiện đang trống, nhờ team update lại field.
+
+
+8. Bổ sung phương pháp phát hiện các route của Sophia Backend
+Trong report hiện tại, em chưa thấy mô tả rõ cách team discover được các API endpoint của Sophia Backend, ví dụ:
+
+/cc/api/v1/call_reports
+/customers
+/emails
+/messages
+...
+Nhờ team chia sẻ thêm giúp em về phương pháp đã sử dụng:
+
+Team tìm ra các endpoint này thông qua fuzzing/brute-force endpoint?
+Hay các endpoint được discover từ những thông tin đã expose trên production, ví dụ /docs, /openapi.json, file JS của frontend, error messages hoặc các nguồn khác?
+Nếu các endpoint hoặc API documentation bị expose trên production và có thể truy cập được từ bên ngoài thì đây cũng có thể là một security finding riêng.
+
+Nhờ team bổ sung thêm phần methodology này vào report để người đọc hiểu rõ hơn cách các API được discover và đánh giá được liệu có thông tin nào đang bị expose ngoài dự kiến hay không.
