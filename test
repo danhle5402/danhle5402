@@ -1,32 +1,11 @@
-Nhờ team hỗ trợ chỉnh thêm một vài điểm nhỏ sau nhé:
-1. CVSS và Severity chưa thống nhất
-Hiện có 5 findings có CVSS band chưa khớp với severity đã thống nhất:
+về finding "No source-address throttling or CAPTCHA on Operation Portal admin login", như em có đề cập ở trên, trong phần POC em thấy team mới thực hiện 5 lần đăng nhập sai liên tiếp rồi dựa vào đó kết luận hệ thống không có throttling/lockout.
 
-BE-02: CVSS 7.1 → Medium
-AUTH-01 / INFRA-01 / INFRA-02: CVSS 5.3 → Low
-BE-03: CVSS 2.3 → Info
-Bên em đồng ý với severity đã thống nhất dựa trên realistic impact và triage policy của TS. Tuy nhiên, hiện CVSS base score vẫn đang nằm ở band tương ứng với severity cao hơn.
+Em nghĩ với 5 lần thử thì evidence hiện tại mới chỉ chứng minh được rằng 5 lần đăng nhập sai liên tiếp chưa bị chặn hoặc throttled, chứ chưa đủ cơ sở để kết luận hệ thống hoàn toàn không có cơ chế bảo vệ. Vì nhiều hệ thống chỉ bắt đầu áp dụng throttling hoặc lockout sau khi vượt qua một ngưỡng nhất định.
 
-Nhờ team review và điều chỉnh lại CVSS vector/score cho phù hợp với severity cuối cùng đã thống nhất, đồng thời cập nhật lại phần Severity Level để thể hiện rõ cách mapping giữa CVSS score và severity label.
+Ngoài ra, endpoint login hiện trả về HTTP 200 ngay cả khi thông tin đăng nhập không chính xác, nên mình cũng cần đối chiếu nội dung response để xác định chính xác behavior, thay vì chỉ dựa vào HTTP status code.
 
-2. Một số tham chiếu Step chưa được cập nhật theo thứ tự mới
-Sau khi team bổ sung bước Route discovery thành Step 1, một số nội dung trong report vẫn đang reference theo số Step cũ. Nhờ team rà soát và cập nhật lại giúp em:
+Nhờ team cân nhắc một trong hai hướng sau:
 
-BE-01:
-(Step 1 reads a real id) → Step 2
-The second read path (Step 3) → Step 4
-
-BE-02:
-used as a control in Step 3 → Step 4
-without credentials (Step 1) → Step 2
-
-BE-03:
-confirmed with the requests in Steps 1 and 2 → Steps 2 and 3
-
-3. Một số điểm chưa nhất quán, nhờ team kiểm tra lại
-
-BE-01 – Severity: Hiện đang ghi HIGH (Realistic), Critical on go-live. Nhờ team cân nhắc để một severity label duy nhất là High, vì ý Critical on go-live đã được giải thích trong phần Rating basis rồi.
-BE-01 và BE-02 – Severity: Cả hai finding đều có CVSS 7.1, cùng root cause và cùng lý do liên quan đến test markers, nhưng BE-01 được đánh giá High trong khi BE-02 là Medium. 
-BE-02 – Encryption: Report ghi Encryption protects the phone number field only, tuy nhiên trong response của customers/1 ở PoC lại có "is_encrypted": false. Nhờ team kiểm tra lại và làm rõ hai thông tin này có đang mâu thuẫn hay không.
-AUTH-01 – PoC: Phần mô tả cho biết login request cần có user_email, password và vendor, tuy nhiên lệnh curl ở Step 1 hiện chưa có parameter vendor. 
-Ngoài ra, mục lục (Table of Contents) hiện vẫn đang trống, nhờ team update lại field giúp em nhé.
+Bổ sung evidence: Thực hiện thêm các lần thử đăng nhập với số lượng request lớn hơn, trong phạm vi RoE cho phép. Đồng thời, đối chiếu cả response body và behavior của hệ thống để xác định có throttling/lockout hay không.
+Điều chỉnh finding: Nếu chưa đủ điều kiện để kiểm chứng thêm, nhờ team viết lại conclusion đúng với những gì đã thực sự quan sát được, cụ thể là 5 lần đăng nhập sai liên tiếp chưa kích hoạt cơ chế chặn. Phần per-source throttling và per-account lockout chưa được xác minh thì chuyển sang scope kiểm tra trong Grey-box phase.
+Em muốn đảm bảo conclusion của finding phản ánh đúng mức độ evidence hiện có, tránh kết luận rộng hơn những gì POC đã chứng minh ạ. Em cảm ơn anh nhiều nhé.
