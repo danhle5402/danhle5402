@@ -1,11 +1,1 @@
-về finding "No source-address throttling or CAPTCHA on Operation Portal admin login", như em có đề cập ở trên, trong phần POC em thấy team mới thực hiện 5 lần đăng nhập sai liên tiếp rồi dựa vào đó kết luận hệ thống không có throttling/lockout.
 
-Em nghĩ với 5 lần thử thì evidence hiện tại mới chỉ chứng minh được rằng 5 lần đăng nhập sai liên tiếp chưa bị chặn hoặc throttled, chứ chưa đủ cơ sở để kết luận hệ thống hoàn toàn không có cơ chế bảo vệ. Vì nhiều hệ thống chỉ bắt đầu áp dụng throttling hoặc lockout sau khi vượt qua một ngưỡng nhất định.
-
-Ngoài ra, endpoint login hiện trả về HTTP 200 ngay cả khi thông tin đăng nhập không chính xác, nên mình cũng cần đối chiếu nội dung response để xác định chính xác behavior, thay vì chỉ dựa vào HTTP status code.
-
-Nhờ team cân nhắc một trong hai hướng sau:
-
-Bổ sung evidence: Thực hiện thêm các lần thử đăng nhập với số lượng request lớn hơn, trong phạm vi RoE cho phép. Đồng thời, đối chiếu cả response body và behavior của hệ thống để xác định có throttling/lockout hay không.
-Điều chỉnh finding: Nếu chưa đủ điều kiện để kiểm chứng thêm, nhờ team viết lại conclusion đúng với những gì đã thực sự quan sát được, cụ thể là 5 lần đăng nhập sai liên tiếp chưa kích hoạt cơ chế chặn. Phần per-source throttling và per-account lockout chưa được xác minh thì chuyển sang scope kiểm tra trong Grey-box phase.
-Em muốn đảm bảo conclusion của finding phản ánh đúng mức độ evidence hiện có, tránh kết luận rộng hơn những gì POC đã chứng minh ạ. Em cảm ơn anh nhiều nhé.
