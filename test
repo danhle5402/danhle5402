@@ -1,17 +1,1 @@
 
-Về scope Graybox, phần assessment sẽ được thực hiện trên môi trường Non-production. Các thành phần và endpoint tương ứng như sau:
-
-Operation Portal (Web)
-Staging: https://sophia-admin-ui-staging-internal.tsengineering.io
-
-Fusion Portal (Web)
-Staging: https://sophia-callcenter-portal-vn-staging-internal.tsengineering.io
-
-Call Center BFF (API)
-Staging: https://sophia-livekit-callcenter-vn-staging-internal.tsengineering.io
-
-Sophia BE (Main API)
-Staging: https://collin-collections-staging-internal.tsengineering.io
-
-SFTP
-sftp-nonprod.tsengineering.io
